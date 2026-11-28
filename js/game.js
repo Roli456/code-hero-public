@@ -58,6 +58,45 @@
     });
   }
 
+  // Sucht fehlende / überzählige Klammern und meldet die Zeile, in der die Klammer GEÖFFNET wurde
+  // (acorn meldet sonst erst die Zeile, in der es merkt, dass etwas fehlt).
+  function scanBrackets(code) {
+    var PAIR = { ')': '(', ']': '[', '}': '{' }, NAME = { '(': ')', '[': ']', '{': '}' };
+    var stack = [], line = 1, i = 0, n = code.length, ch, q;
+    while (i < n) {
+      ch = code[i];
+      if (ch === '\n') { line++; i++; continue; }
+      if (ch === '/' && code[i + 1] === '/') { while (i < n && code[i] !== '\n') i++; continue; }
+      if (ch === '/' && code[i + 1] === '*') {
+        i += 2;
+        while (i < n && !(code[i] === '*' && code[i + 1] === '/')) { if (code[i] === '\n') line++; i++; }
+        i += 2; continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        q = ch; i++;
+        while (i < n && code[i] !== q) {
+          if (code[i] === '\\') i++;
+          else if (code[i] === '\n') { if (q !== '`') break; line++; }
+          i++;
+        }
+        i++; continue;
+      }
+      if (NAME[ch]) stack.push({ ch: ch, line: line });
+      else if (PAIR[ch]) {
+        var top = stack.pop();
+        if (!top) return { line: line, msg: 'Hier ist eine schliessende Klammer ' + ch + ', zu der keine öffnende Klammer ' + PAIR[ch] + ' gehört.' };
+        if (top.ch !== PAIR[ch]) return { line: top.line, msg: 'Die Klammer ' + top.ch + ' in dieser Zeile wird nicht richtig geschlossen (es müsste ' + NAME[top.ch] + ' sein, nicht ' + ch + ').' };
+      }
+      i++;
+    }
+    if (stack.length) {
+      var t = stack[stack.length - 1];
+      // bei mehreren offenen Klammern ist die zuerst geöffnete (innerste, zuletzt offene) die wahrscheinlichste Ursache
+      return { line: t.line, msg: 'Die Klammer ' + t.ch + ' in dieser Zeile wird nicht geschlossen. Es fehlt ein ' + NAME[t.ch] + '.' };
+    }
+    return null;
+  }
+
   function analyze(code, level) {
     var errors = [], seen = {}, features = { steps: false, forLoop: false, vars: 0, funcs: 0, ifs: false, whiles: false, switches: false, counter: false, paramFuncs: 0, look: false };
     var result = { errors: errors, features: features };
@@ -71,7 +110,9 @@
     try {
       ast = window.acorn.parse(code, { ecmaVersion: 2022, locations: true });
     } catch (e) {
-      add(e.loc ? e.loc.line : 1, 'Hier stimmt etwas nicht. Tippfehler? Klammer, Anführungszeichen oder Komma vergessen?');
+      var br = scanBrackets(code);
+      if (br) add(br.line, br.msg);
+      else add(e.loc ? e.loc.line : 1, 'Hier stimmt etwas nicht. Tippfehler? Klammer, Anführungszeichen oder Komma vergessen?');
       return result;
     }
 
@@ -681,7 +722,7 @@
     $('modal').classList.remove('hidden');
   }
   function modalError(msg) { var e = $('modal-error'); e.textContent = msg; e.classList.remove('hidden'); }
-  function hideModal() { $('modal').classList.add('hidden'); }
+  function hideModal() { $('modal').classList.add('hidden'); if (editor) { editor.refresh(); fixScroll(); } }
 
   function showBanner(text, type, autoHideMs) {
     var b = $('banner');
@@ -703,6 +744,7 @@
     $('lvl-num').textContent = 'Level ' + cur.id;
     $('lvl-title').textContent = cur.title;
     $('mission').textContent = cur.intro || '';
+    $('btn-cheat').classList.toggle('hidden', cur.id < 14);
 
     var list = $('cmd-list');
     list.innerHTML = '';
@@ -736,10 +778,61 @@
     var saved = progress.code[cur.id];
     editor.set(typeof saved === 'string' ? saved : START_CODE);
     editor.clearMarks();
-    setTimeout(function () { editor.refresh(); resize(); }, 0);
+    list.scrollTop = 0; fixScroll();
+    setTimeout(function () { editor.refresh(); resize(); fixScroll(); }, 0);
     requestAnimationFrame(resize);
     showIntro();   // Auftrag als Pop-up, bevor es losgeht
   }
+
+  // Verhindert, dass Container (z. B. durch Fokus/Einfügen) von selbst wegscrollen -> Editor oder Befehle wären sonst unsichtbar
+  function fixScroll() {
+    ['screen-level'].forEach(function (id) { var e = $(id); if (e && e.scrollTop && window.innerWidth > 900) e.scrollTop = 0; });
+    ['.level-layout', '.side', '.editor-panel', '.cmd-panel'].forEach(function (sel) {
+      var e = document.querySelector(sel); if (e && e.scrollTop && window.innerWidth > 900) e.scrollTop = 0;
+    });
+    var cl = $('cmd-list'); if (cl && cl.scrollHeight <= cl.clientHeight + 1) cl.scrollTop = 0;
+  }
+
+  var CHEAT_HTML =
+    '<h4>Was liegt vor dem Helden? hero.look()</h4>' +
+    '<p>hero.look(\'right\') liefert Text (einen String). Mögliche Antworten:</p>' +
+    '<table><tr><td><code>\'free\'</code></td><td>Feld ist frei, du kannst laufen</td></tr>' +
+    '<tr><td><code>\'wall\'</code></td><td>Wand</td></tr>' +
+    '<tr><td><code>\'box\'</code></td><td>Kiste (1 Schlag)</td></tr>' +
+    '<tr><td><code>\'ghost\'</code></td><td>Gespenst (3 Schläge)</td></tr>' +
+    '<tr><td><code>\'fire\'</code></td><td>Feuer</td></tr>' +
+    '<tr><td><code>\'spikes\'</code></td><td>Spitzen</td></tr>' +
+    '<tr><td><code>\'door\'</code></td><td>Tür (braucht einen Schlüssel)</td></tr>' +
+    '<tr><td><code>\'key\'</code></td><td>Schlüssel</td></tr>' +
+    '<tr><td><code>\'diamond\'</code></td><td>Diamant (Ziel)</td></tr></table>' +
+    '<p>Die Richtung ist <code>\'up\'</code>, <code>\'down\'</code>, <code>\'left\'</code> oder <code>\'right\'</code>.</p>' +
+    '<h4>if: Wenn … dann …</h4>' +
+    '<pre>if (hero.look(\'right\') === \'box\') {\n  hero.fight(\'right\')\n}</pre>' +
+    '<p>Das heisst: Wenn rechts eine Kiste liegt, dann schlage zu. Die Befehle in den geschweiften Klammern { } laufen nur, wenn die Bedingung stimmt. <code>===</code> bedeutet „ist genau gleich“, <code>!==</code> bedeutet „ist nicht gleich“.</p>' +
+    '<h4>else if / else: sonst …</h4>' +
+    '<pre>if (hero.look(\'right\') === \'box\') {\n  hero.fight(\'right\')\n} else if (hero.look(\'right\') === \'ghost\') {\n  hero.fight(\'right\', 3)\n} else if (hero.look(\'right\') === \'free\') {\n  hero.right()\n}</pre>' +
+    '<p>Es wird nur der erste Zweig ausgeführt, dessen Bedingung stimmt. else (ohne if) gilt für „alle anderen Fälle“.</p>' +
+    '<h4>for: Wiederholen</h4>' +
+    '<pre>for (let i = 0; i < 10; i++) {\n  …\n}</pre>' +
+    '<p>Wiederholt die Befehle in { } genau 10 Mal. Ersetze die 10 durch die Anzahl, die du brauchst.</p>' +
+    '<h4>Variablen und Zähler</h4>' +
+    '<pre>let n = 1\nhero.right(n)\nn = n + 1</pre>' +
+    '<p>let n = 1 legt eine Variable an. n = n + 1 zählt sie um eins hoch (kurz: n++). Die Variable darf in der Klammer eines Befehls stehen: hero.right(n).</p>' +
+    '<h4>Funktionen</h4>' +
+    '<pre>function gehe(richtung, schritte) {\n  …\n}\ngehe(\'right\', 7)</pre>' +
+    '<p>Eigene Befehle mit Parametern: Beim Aufruf werden die Werte in die Klammer geschrieben. hero.go(richtung) läuft einen Schritt in die Richtung, die in der Variable steht.</p>' +
+    '<h4>while: Solange …</h4>' +
+    '<pre>while (hero.look(\'right\') !== \'wall\') {\n  hero.right()\n}</pre>' +
+    '<p>Wiederholt, solange die Bedingung stimmt. Vorsicht: Ändert sich die Bedingung nie, läuft die Schleife ewig.</p>' +
+    '<h4>Tipps</h4>' +
+    '<p>Jeder Befehl in eine eigene Zeile. Jede öffnende Klammer ( { braucht eine schliessende ) }. Zeigt dir das Spiel eine gelbe Zeile, schau dort (und bei einer Klammer in dieser Zeile) genau hin. Texte wie \'right\' stehen immer in Anführungszeichen.</p>';
+
+  function showCheat() {
+    $('cheat-body').innerHTML = CHEAT_HTML;
+    $('cheat').classList.remove('hidden');
+    $('cheat-body').scrollTop = 0;
+  }
+  function hideCheat() { $('cheat').classList.add('hidden'); if (editor) { editor.refresh(); fixScroll(); } }
 
   // Auftrag als Pop-up (beim Start des Levels und beim Klick auf den Auftrag)
   function showIntro() {
@@ -1004,6 +1097,8 @@
       case 'counter': return !!f.counter;
       case 'switch': return !!f.switches;
       case 'funcparam': return f.paramFuncs >= 1;
+      case 'forlook': return !!f.forLoop && !!f.ifs && !!f.look;
+      case 'forcounter': return !!f.forLoop && !!f.counter;
       case 'ifwhile': return !!f.whiles && !!f.ifs;
       case 'combo': return f.paramFuncs >= 1 && (!!f.forLoop || !!f.whiles) && !!f.ifs;
     }
@@ -1546,7 +1641,17 @@
     $('btn-cert-pdf').addEventListener('click', downloadCert);
     $('btn-cert-menu').addEventListener('click', goMenu);
     window.addEventListener('resize', resize);
-    if (window.ResizeObserver) new ResizeObserver(resize).observe($('canvas-area'));
+    if (window.ResizeObserver) {
+      new ResizeObserver(resize).observe($('canvas-area'));
+      new ResizeObserver(function () { if (editor) editor.refresh(); }).observe(document.querySelector('.editor-wrap'));
+    }
+    $('btn-cheat').addEventListener('click', showCheat);
+    $('btn-cheat-close').addEventListener('click', hideCheat);
+    $('cheat').addEventListener('click', function (e) { if (e.target === $('cheat')) hideCheat(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && editor) { editor.refresh(); fixScroll(); } });
+    window.addEventListener('pageshow', function () { if (editor) { editor.refresh(); fixScroll(); } });
+    window.addEventListener('focus', function () { if (editor) { editor.refresh(); fixScroll(); } });
+    ['screen-level'].forEach(function (id) { $(id).addEventListener('scroll', fixScroll); });
 
     requestAnimationFrame(frame);
     if (profile) goMenu(); else showHeroScreen(false);

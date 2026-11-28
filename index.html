@@ -65,7 +65,7 @@
     </header>
     <main class="level-layout">
       <div class="stage">
-        <div id="mission" class="mission"></div>
+        <div class="mission-wrap"><div id="mission" class="mission"></div><button id="btn-cheat" class="cheat-btn hidden" title="Spickzettel: Coding-Infos" aria-label="Spickzettel">📖</button></div>
         <div id="canvas-area" class="canvas-area">
           <canvas id="canvas"></canvas>
           <div id="banner" class="banner hidden"></div>
@@ -104,6 +104,15 @@
       <p id="cert-note" class="cert-note hidden"></p>
     </div>
   </section>
+
+  <!-- Spickzettel -->
+  <div id="cheat" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box cheat-box">
+      <h3>📖 Spickzettel</h3>
+      <div id="cheat-body" class="cheat-body"></div>
+      <div class="modal-actions"><button id="btn-cheat-close" class="btn primary">Schliessen</button></div>
+    </div>
+  </div>
 
   <!-- Pop-up -->
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">

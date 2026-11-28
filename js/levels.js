@@ -271,25 +271,25 @@ window.CODEHERO_LEVELS = [
   },
   {
     id: 13, world: 'super',
-    title: 'Der Sensor',
-    intro: 'Neu: hero.look(\'right\') verrät, was auf dem nächsten Feld liegt: \'free\', \'wall\', \'box\', \'ghost\', \'fire\', \'spikes\', \'door\', \'key\' oder \'diamond\'. Damit kann der Held selbst entscheiden: if (hero.look(\'right\') === \'box\') { … }',
-    hint: 'Eine for-Schleife läuft den Gang entlang. In jedem Durchgang: Steht rechts eine Kiste, schlage zu. Danach gehst du einen Schritt. Der Gang ist 12 Felder lang, unten geht es zurück.',
+    title: 'Schau voraus',
+    intro: 'Neu: hero.look(\'right\') verrät, was auf dem nächsten Feld liegt: \'free\', \'wall\', \'box\', \'ghost\', \'fire\', \'spikes\', \'door\', \'key\' oder \'diamond\'. Lass den Helden nach rechts schauen und entscheiden: Wenn eine Kiste da ist, zerschlage sie. Wenn das Feld frei ist, laufe. if (hero.look(\'right\') === \'box\') { … } if (hero.look(\'right\') === \'free\') { … } Das Ganze musst du natürlich oft wiederholen – nutze dazu eine for-Schleife.',
+    hint: 'Eine for-Schleife mit 10 Durchgängen: erst if (hero.look(\'right\') === \'box\') { hero.fight(\'right\') }, dann if (hero.look(\'right\') === \'free\') { hero.right() }. Am Gangende hero.down(2), danach dieselbe Schleife nochmal. Der letzte Schritt auf den Diamanten ist ein einzelnes hero.right().',
     commands: ['up', 'down', 'left', 'right', 'fight', 'look'],
     allowSteps: true,
     snippets: ['for', 'iflook'],
     map: [
       '###############',
-      '#H.B.BB..B.B..#',
-      '#############.#',
-      '#D..B..B...B..#',
+      '#H.B.BB..######',
+      '########.######',
+      '########..BB.D#',
       '###############'
     ]
   },
   {
     id: 14, world: 'super',
     title: 'Wenn … dann …',
-    intro: 'Kisten und Gespenster stehen kreuz und quer im Gang. Lass den Helden mit if … else if selbst entscheiden: Kiste? Ein Schlag. Gespenst? Drei Schläge. Frei? Einfach weiter!',
-    hint: 'Schleife mit 14 Durchgängen: if (hero.look(\'right\') === \'box\') { Schlag } else if (… === \'ghost\') { 3 Schläge }  – danach hero.right(). Unten geht es mit hero.look(\'left\') zurück.',
+    intro: 'Kisten und Gespenster stehen kreuz und quer im Gang. Lass den Helden mit if … else if selbst entscheiden: Kiste? Ein Schlag. Gespenst? Drei Schläge. Frei? Einfach weiter! Mehr dazu findest du im Spickzettel (📖).',
+    hint: 'Eine for-Schleife mit 12 Durchgängen: if (hero.look(\'right\') === \'box\') { Schlag } else if (… === \'ghost\') { 3 Schläge } else if (… === \'free\') { hero.right() }. Am Gangende hero.down(2), dann dieselbe Schleife nochmal. Zum Schluss ein einzelnes hero.right() auf den Diamanten.',
     commands: ['up', 'down', 'left', 'right', 'fight', 'look'],
     allowSteps: true,
     snippets: ['for', 'ifelse'],
@@ -299,25 +299,25 @@ window.CODEHERO_LEVELS = [
       miss: 'Geschafft, aber der Held kann auch selbst entscheiden! Benutze if … else mit hero.look(), um die Auszeichnung zu holen.'
     },
     map: [
-      '#################',
-      '#H.B..G..B.G.B..#',
-      '###############.#',
-      '#D..B.G....B....#',
-      '#################'
+      '###############',
+      '#H.G.BG..######',
+      '########.######',
+      '########.BGB.D#',
+      '###############'
     ]
   },
   {
     id: 15, world: 'super',
-    title: 'Solange …',
-    intro: 'Drei Gänge, jeder anders lang, und überall Hindernisse. Mit einer while-Schleife läuft der Held, solange etwas gilt, zum Beispiel: while (hero.look(\'right\') !== \'wall\') { … }',
-    hint: 'Eine while-Schleife pro Gang: Läuft, solange rechts (bzw. links) keine Wand ist. In der Schleife: Kiste oder Gespenst bekämpfen, dann einen Schritt. Am Gangende mit hero.down(2) in den nächsten Gang.',
+    title: 'Vorausschauen',
+    intro: 'Drei Gänge, jeder anders lang, und überall Hindernisse. Der Held schaut in jedem Durchgang voraus: Frei? Laufen. Kiste oder Gespenst? Kämpfen. Wand? Dann geht es mit hero.down(2) in den nächsten Gang. Schreibe für jeden Gang eine eigene for-Schleife.',
+    hint: 'Pro Gang eine for-Schleife mit if … else if (box, ghost, free, wall). Bei \'wall\' ein hero.down(2). Die Durchgänge: Gang 1 genau 16, Gang 2 genau 17, Gang 3 mindestens 15. Zum Schluss ein einzelnes hero.right() auf den Diamanten.',
     commands: ['up', 'down', 'left', 'right', 'fight', 'look'],
     allowSteps: true,
-    snippets: ['while', 'ifelse'],
+    snippets: ['for', 'ifelse'],
     award: {
-      check: 'while',
-      label: 'while-Schleife',
-      miss: 'Geschafft, aber ohne Zählen geht es schöner! Nutze eine while-Schleife, um die Auszeichnung zu holen.'
+      check: 'forlook',
+      label: 'Vorausschauen',
+      miss: 'Geschafft, aber der Held kann auch vorausschauen! Benutze eine for-Schleife mit if und hero.look(), um die Auszeichnung zu holen.'
     },
     map: [
       '#################',
@@ -332,15 +332,15 @@ window.CODEHERO_LEVELS = [
   {
     id: 16, world: 'super',
     title: 'Zähler',
-    intro: 'Die Treppe wird mit jeder Stufe länger: 1 rechts und 1 runter, dann 2 und 2, dann 3 und 3 … Lass eine Variable mitzählen: let n = 1 und nach jeder Stufe n++ (das zählt um 1 hoch).',
-    hint: 'let n = 1, dann eine for-Schleife mit 4 Durchgängen: hero.right(n), hero.down(n), n++ . So wächst n von 1 bis 4.',
+    intro: 'Die Treppe wird mit jeder Stufe länger: 1 rechts und 1 runter, dann 2 und 2, dann 3 und 3 … Erstelle eine Variable n = 1. Erstelle eine Schleife mit dem Muster hero.right(n), hero.down(n). Am Ende der Schleife soll n um eins hochgezählt werden (n = n + 1).',
+    hint: 'let n = 1, dann eine for-Schleife mit 4 Durchgängen: hero.right(n), hero.down(n), n = n + 1. So wächst n von 1 bis 4.',
     commands: ['up', 'down', 'left', 'right'],
     allowSteps: true,
     snippets: ['let', 'for'],
     award: {
       check: 'counter',
       label: 'Zähler',
-      miss: 'Geschafft, aber es geht mit weniger Zeilen! Lege eine Variable an und zähle sie mit n++ hoch, um die Auszeichnung zu holen.'
+      miss: 'Geschafft, aber es geht mit weniger Zeilen! Lege eine Variable an und zähle sie mit n = n + 1 hoch, um die Auszeichnung zu holen.'
     },
     map: [
       '#############',
@@ -360,23 +360,27 @@ window.CODEHERO_LEVELS = [
   },
   {
     id: 17, world: 'super',
-    title: 'Fallunterscheidung',
-    intro: 'Kisten, Gespenster, Schlüssel und Türen. Mit switch … case wählst du bequem je nach Feld die richtige Aktion: switch (hero.look(\'right\')) { case \'box\': … break }. Schlüssel einsammeln: nach jedem Schritt hero.take().',
-    hint: 'Eine Schleife für jeden Gang. In jedem Durchgang: switch (hero.look(\'right\')) mit case \'box\' und case \'ghost\', danach hero.right() und hero.take(). Vergiss nach jedem case das break nicht!',
-    commands: ['up', 'down', 'left', 'right', 'fight', 'take', 'look'],
+    title: 'Die Spirale',
+    intro: 'Sammle alle Diamanten ein! Der Held läuft eine Spirale, die mit jedem Schritt grösser wird. Starte mit let n = 1 und baue eine for-Schleife, die mehrmals wiederholt: hero.right(n), dann n = n + 1, hero.down(n), n = n + 1, hero.left(n), n = n + 1, hero.up(n), n = n + 1.',
+    hint: 'let n = 1. In einer for-Schleife (2 Durchgänge) stehen die vier Richtungen right, down, left, up. Nach jeder Richtung kommt n = n + 1. Das letzte Stück nach oben wird zu lang, aber das macht nichts, der letzte Diamant ist vorher eingesammelt.',
+    commands: ['up', 'down', 'left', 'right'],
     allowSteps: true,
-    snippets: ['switch', 'for'],
+    snippets: ['let', 'for'],
     award: {
-      check: 'switch',
-      label: 'switch / case',
-      miss: 'Geschafft, aber mit switch wird es übersichtlicher! Benutze switch … case, um die Auszeichnung zu holen.'
+      check: 'forcounter',
+      label: 'Spirale',
+      miss: 'Geschafft, aber mit einer Schleife und einem Zähler wird es kürzer! Zähle n in einer for-Schleife mit n = n + 1 hoch, um die Auszeichnung zu holen.'
     },
     map: [
-      '###################',
-      '#H.B.K..G..T.B..K.#',
-      '#################.#',
-      '#D..T..B.G........#',
-      '###################'
+      '###############',
+      '##D#DDDDDD#####',
+      '##D#D####D#####',
+      '##D#D#HD#D#####',
+      '##D#D##D#D#####',
+      '##D#DDDD#D#####',
+      '##D######D#####',
+      '##DDDDDDDD#####',
+      '###############'
     ]
   },
   {
@@ -407,7 +411,7 @@ window.CODEHERO_LEVELS = [
   {
     id: 19, world: 'super',
     title: 'Feuerhalle',
-    intro: 'In der Halle brennt es! Läuft der Held durch die obere Reihe, sperrt Feuer den Weg, die untere Reihe hat Spitzen. Weiche dem Feuer aus: Steht Feuer rechts, geht der Held runter, zwei nach rechts und wieder hoch. Benutze while UND if!',
+    intro: 'Neu: while wiederholt, solange etwas gilt, zum Beispiel while (hero.look(\'right\') !== \'diamond\') { … }. In der Halle brennt es! Läuft der Held durch die obere Reihe, sperrt Feuer den Weg, die untere Reihe hat Spitzen. Weiche dem Feuer aus: Steht Feuer rechts, geht der Held runter, zwei nach rechts und wieder hoch. Benutze while UND if!',
     hint: 'while (hero.look(\'right\') !== \'diamond\') { if (hero.look(\'right\') === \'fire\') { runter, 2× rechts, rauf } hero.right() }  – am Ende noch ein letzter Schritt zum Diamanten.',
     commands: ['up', 'down', 'left', 'right', 'go', 'fight', 'look'],
     allowSteps: true,

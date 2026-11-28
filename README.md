@@ -107,7 +107,7 @@ Mehrere gleichzeitige User sind kein Problem, jeder hat seinen eigenen Stand. Ge
 | 7 | eine Variable | Variable benutzt |
 | 8 | zwei Variablen | zwei Variablen benutzt |
 | 9 | `for`-Schleife und Variable | for + Variable benutzt |
-| 10 | eigene Funktionen | Funktion benutzt |
+| 10 | eigene Funktion `stufe()` in einer for-Schleife aufrufen | Funktion benutzt |
 
 Auszeichnungen sind freiwillig: Das Level gilt auch ohne sie als geschafft. Sie werden im Spielstand gespeichert
 und im Hauptmenü auf der Kachel angezeigt (grau = noch nicht erreicht). Neue Auszeichnungen: `award` in `js/levels.js`,
@@ -140,14 +140,17 @@ Neue Karten-Zeichen: `B` Holzkiste, `G` Gespenst, `K` Schlüssel, `T` Tür. Neue
 |---|---|---|
 | 11 | Schwertschlag `hero.fight()` (Kiste 1 Hieb, Gespenst 3 Hiebe) | – |
 | 12 | Schlüssel und Tür `hero.take()` | – |
-| 13 | Sensor `hero.look()` | – |
+| 13 | Sensor `hero.look()` mit `for` und zwei `if` (Schau voraus) | – |
 | 14 | `if` / `else if` | if / else |
-| 15 | `while`-Schleife | while-Schleife |
-| 16 | Zähler (`n++`) | Zähler |
-| 17 | `switch` / `case` | switch / case |
+| 15 | `for` + `if` + `hero.look()` (Vorausschauen, ohne while) | Vorausschauen |
+| 16 | Zähler (`n = n + 1`) | Zähler |
+| 17 | Spirale mit Zähler in einer `for`-Schleife | Spirale |
 | 18 | Funktion mit Parametern | Parameter |
-| 19 | `while` und `if` (Feuerhalle) | while + if |
+| 19 | `while` (hier neu erklärt) und `if` (Feuerhalle) | while + if |
 | 20 | Abschlussprüfung (Funktion mit Parametern, Schleife und if) | Super-Programm |
+
+Ab Level 14 gibt es neben dem Auftrag einen Spickzettel-Button 📖 (Text in `CHEAT_HTML` in `game.js`).
+Fehlende Klammern werden in der Zeile markiert, in der die Klammer geöffnet wurde (`scanBrackets()` in `game.js`).
 
 Neue Auszeichnungs-Prüfungen stehen in `awardEarned()` (`game.js`); die Level in `js/levels.js` (`world: 'super'`).
 
