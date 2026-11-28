@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1220">
+  <title>Code-Hero</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313294B'/%3E%3Crect x='24' y='12' width='10' height='10' fill='%2397D700'/%3E%3Crect x='24' y='28' width='10' height='24' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="js/lib/codemirror.css">
+  <link rel="stylesheet" href="js/lib/codemirror-dracula.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Hero-Wahl (erster Start und «Hero ändern») -->
+  <section id="screen-hero" class="screen">
+    <img class="brand-logo" src="assets/logos/inpeek_logo_without_claim_invert.svg" alt="inpeek">
+    <div class="hero-pick">
+      <div class="hero-stage"><canvas id="hero-preview" aria-label="Vorschau deines Helden"></canvas></div>
+      <h2 id="hero-title">Wähle deinen Helden</h2>
+      <label class="field-label" for="hero-name">Wie heisst du?</label>
+      <input id="hero-name" class="text-input" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="Held">
+      <div class="field-label">Farbe der Kleidung</div>
+      <div id="shirt-swatches" class="swatches"></div>
+      <div class="field-label">Haarfarbe</div>
+      <div id="hair-swatches" class="swatches"></div>
+      <button id="btn-hero-ok" class="btn primary wide">Weiter geht’s →</button>
+      <button id="btn-hero-cancel" class="link-btn hidden">Abbrechen</button>
+    </div>
+  </section>
+
+  <!-- Hauptmenü -->
+  <section id="screen-menu" class="screen">
+    <img class="brand-logo" src="assets/logos/inpeek_logo_without_claim_invert.svg" alt="inpeek">
+    <div class="menu-card">
+      <h1 id="menu-title">Code-Hero</h1>
+      <p id="menu-tagline" class="tagline">Programmiere den Helden zum Diamanten!</p>
+      <div class="hero-card">
+        <div class="portrait"><canvas id="menu-hero" aria-hidden="true"></canvas></div>
+        <div class="hero-info"><span class="hello">Dein Held</span><strong id="menu-hero-name"></strong></div>
+        <button id="btn-hero-edit" class="btn small">✎ Hero ändern</button>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <p id="progress-text" class="progress-text"></p>
+      <button id="btn-cert" class="btn primary cert-btn" disabled>🎓 Urkunde abholen</button>
+      <button id="btn-world" class="btn primary world-btn hidden">🦸 Werde Super-Hero</button>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="menu-footer">
+        <button id="btn-unlock" class="link-btn">🔓 Alle Level freischalten</button>
+        <button id="btn-reset-progress" class="link-btn">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level -->
+  <section id="screen-level" class="screen">
+    <header class="topbar">
+      <div class="top-left">
+        <img class="top-logo" src="assets/logos/inpeek_logo_without_claim_invert.svg" alt="inpeek">
+        <button id="btn-menu" class="btn ghost" aria-label="Hauptmenü"><span class="ico">←</span><span class="lbl"> Hauptmenü</span></button>
+      </div>
+      <div class="title"><span id="lvl-num" class="badge"></span><h2 id="lvl-title"></h2></div>
+      <button id="btn-hint" class="btn ghost" aria-label="Tipp"><span class="ico">💡</span><span class="lbl"> Tipp</span></button>
+    </header>
+    <main class="level-layout">
+      <div class="stage">
+        <div id="mission" class="mission"></div>
+        <div id="canvas-area" class="canvas-area">
+          <canvas id="canvas"></canvas>
+          <div id="banner" class="banner hidden"></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="panel editor-panel">
+          <div class="panel-head"><span>Dein Code</span><button id="btn-clear" class="mini-btn" title="Gesamten Code löschen">🗑 Code löschen</button></div>
+          <div class="editor-wrap"><textarea id="code" spellcheck="false"></textarea></div>
+          <div class="actions">
+            <button id="btn-run" class="btn primary">▶ Ausführen</button>
+            <button id="btn-reset" class="btn">↺ Zurück</button>
+          </div>
+          <label class="speed">Tempo
+            <input id="speed" type="range" min="1" max="5" value="3">
+            <span id="speed-val">3/5</span>
+          </label>
+        </div>
+        <div class="panel cmd-panel">
+          <div class="panel-head">Befehle <small>(Klick fügt ein)</small></div>
+          <div id="cmd-list" class="cmd-list"></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- Urkunde -->
+  <section id="screen-cert" class="screen">
+    <img class="brand-logo" src="assets/logos/inpeek_logo_without_claim_invert.svg" alt="inpeek">
+    <div class="cert-wrap">
+      <div class="cert-actions">
+        <button id="btn-cert-pdf" class="btn primary">⬇ Als PDF herunterladen</button>
+        <button id="btn-cert-menu" class="btn">Zurück zum Hauptmenü</button>
+      </div>
+      <canvas id="cert-canvas" aria-label="Urkunde"></canvas>
+      <p id="cert-note" class="cert-note hidden"></p>
+    </div>
+  </section>
+
+  <!-- Pop-up -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modal-emoji" class="modal-emoji"></div>
+      <div id="modal-kicker" class="modal-kicker hidden"></div>
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <div id="modal-award" class="modal-award hidden"></div>
+      <input id="modal-input" class="text-input hidden" type="text" autocomplete="new-password" spellcheck="false">
+      <p id="modal-error" class="modal-error hidden"></p>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/lib/codemirror.js"></script>
+<script src="js/lib/codemirror-javascript.js"></script>
+<script src="js/lib/acorn.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/cert.js"></script>
+<script src="js/egg.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
